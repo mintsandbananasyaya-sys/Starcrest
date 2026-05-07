@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Starcrest — Enter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold:     #c9933a;
+      --gold-lt:  #e8b96a;
+      --gold-dim: #7a5520;
+      --cream:    #f0e6c8;
+      --dark:     #0d0b07;
+      --soil:     #1a1208;
+      --green:    #2a4a1e;
+      --green-lt: #4a7a35;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--dark);
+      font-family: 'EB Garamond', serif;
+      color: var(--cream);
+    }
+
+    /* ── Grain overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.045;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ── Sky gradient background ── */
+    .bg {
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 110%, #2a4a1e 0%, transparent 70%),
+        radial-gradient(ellipse 120% 50% at 50% 100%, #1a2e10 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 50% -10%, #1a110300 0%, #0d0b07 100%),
+        linear-gradient(180deg, #080603 0%, #0f0c05 40%, #141008 70%, #0a1205 100%);
+    }
+
+    /* ── Stars ── */
+    .stars {
+      position: fixed; inset: 0; overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      border-radius: 50%;
+      background: var(--cream);
+      animation: twinkle var(--dur) ease-in-out infinite var(--delay);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--lo); transform: scale(1); }
+      50%       { opacity: var(--hi); transform: scale(1.6); }
+    }
+
+    /* ── Horizon glow ── */
+    .horizon {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(to top,
+        rgba(42,74,30,0.55) 0%,
+        rgba(26,46,16,0.25) 40%,
+        transparent 100%);
+      pointer-events: none;
+    }
+
+    /* ── Wheat silhouette ── */
+    .wheat-row {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0;
+      pointer-events: none;
+    }
+    .stalk {
+      width: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: bottom center;
+      animation: sway var(--sw) ease-in-out infinite var(--sd);
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(var(--ra)); }
+      50%       { transform: rotate(var(--rb)); }
+    }
+    .stalk-stem {
+      width: 2px;
+      background: linear-gradient(to top, var(--green), var(--green-lt));
+      flex: 1;
+    }
+    .stalk-head {
+      width: 8px; height: 28px;
+      background: linear-gradient(to top, var(--gold-dim), var(--gold));
+      border-radius: 4px 4px 2px 2px;
+      position: relative;
+    }
+    .stalk-head::before, .stalk-head::after {
+      content: '';
+      position: absolute;
+      width: 6px; height: 14px;
+      background: var(--gold-dim);
+      border-radius: 3px 3px 0 0;
+      top: 6px;
+    }
+    .stalk-head::before { left: -5px; transform: rotate(-20deg); }
+    .stalk-head::after  { right: -5px; transform: rotate(20deg); }
+
+    /* ── Main content ── */
+    .stage {
+      position: fixed; inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      z-index: 10;
+    }
+
+    .emblem {
+      font-size: 5rem;
+      filter: drop-shadow(0 0 30px rgba(201,147,58,0.5));
+      animation: floatEmb 4s ease-in-out infinite, fadeUp 1.2s ease both;
+      margin-bottom: 0.2em;
+    }
+    @keyframes floatEmb {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+
+    .nation-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--gold-dim) 0%, var(--gold-lt) 45%, var(--gold) 60%, var(--gold-dim) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 40px rgba(201,147,58,0.35));
+      animation: fadeUp 1.4s ease 0.2s both;
+    }
+
+    .divider {
+      width: 340px; height: 1px;
+      margin: 1.4rem auto 1.2rem;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      animation: fadeUp 1.4s ease 0.5s both;
+      position: relative;
+    }
+    .divider::before {
+      content: '✦';
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--gold);
+      font-size: 0.9rem;
+      background: var(--dark);
+      padding: 0 0.6em;
+      animation: spin 8s linear infinite;
+    }
+    @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .motto {
+      font-family: 'EB Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: rgba(240, 230, 200, 0.7);
+      letter-spacing: 0.08em;
+      animation: fadeUp 1.4s ease 0.7s both;
+    }
+
+    .enter-btn {
+      margin-top: 3.2rem;
+      display: inline-block;
+      padding: 0.85em 3.2em;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--dark);
+      background: linear-gradient(135deg, var(--gold-dim), var(--gold-lt), var(--gold));
+      border: none;
+      cursor: pointer;
+      position: relative;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: filter 0.3s, transform 0.3s, letter-spacing 0.3s;
+      animation: fadeUp 1.4s ease 1s both;
+    }
+    .enter-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      opacity: 0;
+      transition: opacity 0.3s;
+      clip-path: inherit;
+    }
+    .enter-btn:hover {
+      filter: brightness(1.15) drop-shadow(0 0 20px rgba(201,147,58,0.7));
+      transform: translateY(-2px) scale(1.03);
+      letter-spacing: 0.28em;
+    }
+    .enter-btn:hover::before { opacity: 1; }
+    .enter-btn span { position: relative; z-index: 1; }
+
+    .tagline {
+      margin-top: 1.8rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(240, 230, 200, 0.3);
+      text-transform: uppercase;
+      animation: fadeUp 1.4s ease 1.3s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Corner ornaments ── */
+    .corner {
+      position: fixed;
+      width: 80px; height: 80px;
+      opacity: 0.35;
+      animation: fadeUp 2s ease 1.5s both;
+    }
+    .corner svg { width: 100%; height: 100%; }
+    .corner.tl { top: 20px; left: 20px; }
+    .corner.tr { top: 20px; right: 20px; transform: scaleX(-1); }
+    .corner.bl { bottom: 20px; left: 20px; transform: scaleY(-1); }
+    .corner.br { bottom: 20px; right: 20px; transform: scale(-1); }
+  </style>
+</head>
+<body>
+
+  <div class="bg"></div>
+  <div class="stars" id="stars"></div>
+  <div class="horizon"></div>
+
+  <!-- Wheat field silhouette -->
+  <div class="wheat-row" id="wheat"></div>
+
+  <!-- Corner ornaments -->
+  <div class="corner tl">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4 L4 40 M4 4 L40 4" stroke="#c9933a" stroke-width="2"/>
+      <path d="M4 4 L22 22" stroke="#c9933a" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <circle cx="4" cy="4" r="3" fill="#c9933a"/>
+      <circle cx="40" cy="4" r="2" fill="#c9933a" opacity="0.5"/>
+      <circle cx="4" cy="40" r="2" fill="#c9933a" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="corner tr">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4 L4 40 M4 4 L40 4" stroke="#c9933a" stroke-width="2"/>
+      <path d="M4 4 L22 22" stroke="#c9933a" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <circle cx="4" cy="4" r="3" fill="#c9933a"/>
+      <circle cx="40" cy="4" r="2" fill="#c9933a" opacity="0.5"/>
+      <circle cx="4" cy="40" r="2" fill="#c9933a" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="corner bl">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4 L4 40 M4 4 L40 4" stroke="#c9933a" stroke-width="2"/>
+      <path d="M4 4 L22 22" stroke="#c9933a" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <circle cx="4" cy="4" r="3" fill="#c9933a"/>
+      <circle cx="40" cy="4" r="2" fill="#c9933a" opacity="0.5"/>
+      <circle cx="4" cy="40" r="2" fill="#c9933a" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="corner br">
+    <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 4 L4 40 M4 4 L40 4" stroke="#c9933a" stroke-width="2"/>
+      <path d="M4 4 L22 22" stroke="#c9933a" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <circle cx="4" cy="4" r="3" fill="#c9933a"/>
+      <circle cx="40" cy="4" r="2" fill="#c9933a" opacity="0.5"/>
+      <circle cx="4" cy="40" r="2" fill="#c9933a" opacity="0.5"/>
+    </svg>
+  </div>
+
+  <!-- Main stage -->
+  <div class="stage">
+    <div class="emblem">🌾</div>
+    <h1 class="nation-name">STARCREST</h1>
+    <div class="divider"></div>
+    <p class="motto">"Live and provide."</p>
+    <a href="home.html" class="enter-btn"><span>Enter the Nation</span></a>
+    <p class="tagline">Strong Roots &nbsp;·&nbsp; Bright Future</p>
+  </div>
+
+  <script>
+    // Generate stars
+    const starsEl = document.getElementById('stars');
+    for (let i = 0; i < 160; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const x = Math.random() * 100;
+      const y = Math.random() * 65; // only upper portion = sky
+      const dur = 2.5 + Math.random() * 4;
+      const delay = -(Math.random() * 6);
+      const lo = 0.1 + Math.random() * 0.3;
+      const hi = 0.6 + Math.random() * 0.4;
+      const sz = Math.random() > 0.85 ? 3 : 2;
+      s.style.cssText = `left:${x}%;top:${y}%;width:${sz}px;height:${sz}px;--dur:${dur}s;--delay:${delay}s;--lo:${lo};--hi:${hi};`;
+      starsEl.appendChild(s);
+    }
+
+    // Generate wheat stalks
+    const wheatEl = document.getElementById('wheat');
+    const count = Math.floor(window.innerWidth / 16) + 4;
+    for (let i = 0; i < count; i++) {
+      const h = 100 + Math.random() * 110;
+      const sw = 3 + Math.random() * 3;
+      const sd = -(Math.random() * 4);
+      const ra = (-3 + Math.random() * 2).toFixed(1);
+      const rb = (1 + Math.random() * 4).toFixed(1);
+      wheatEl.innerHTML += `
+        <div class="stalk" style="height:${h}px;--sw:${sw}s;--sd:${sd}s;--ra:${ra}deg;--rb:${rb}deg;">
+          <div class="stalk-head"></div>
+          <div class="stalk-stem" style="flex:1;"></div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
